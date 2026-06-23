@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Tracker</title>
+    <meta name="description" content="Track, search, filter, and share Google Cloud BigQuery release updates.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Vanilla CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="glass-bg-glow"></div>
+    <div class="glass-bg-glow-secondary"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="logo-container">
+                    <i data-lucide="database" class="logo-icon"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>BigQuery Releases</h1>
+                    <p>Google Cloud Platform Release Notes Tracker</p>
+                </div>
+            </div>
+            
+            <button id="refresh-btn" class="btn btn-primary" aria-label="Refresh release notes">
+                <i data-lucide="refresh-cw" class="icon-refresh"></i>
+                <span>Refresh Feed</span>
+            </button>
+        </header>
+
+        <!-- Stats Dashboard -->
+        <section class="stats-dashboard">
+            <div class="stat-card" data-stat="all">
+                <div class="stat-icon-wrapper purple">
+                    <i data-lucide="layers"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Total Updates</span>
+                    <h3 id="stat-total">-</h3>
+                </div>
+            </div>
+            <div class="stat-card" data-stat="Feature">
+                <div class="stat-icon-wrapper green">
+                    <i data-lucide="sparkles"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Features</span>
+                    <h3 id="stat-features">-</h3>
+                </div>
+            </div>
+            <div class="stat-card" data-stat="Announcement">
+                <div class="stat-icon-wrapper blue">
+                    <i data-lucide="megaphone"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Announcements</span>
+                    <h3 id="stat-announcements">-</h3>
+                </div>
+            </div>
+            <div class="stat-card" data-stat="Issue">
+                <div class="stat-icon-wrapper red">
+                    <i data-lucide="alert-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Issues / Breaking</span>
+                    <h3 id="stat-issues">-</h3>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filter & Search Controls -->
+        <section class="controls-section">
+            <div class="search-bar-wrapper">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" id="search-input" placeholder="Search release notes (e.g. Gemini, BQML, materialized views)..." aria-label="Search release notes">
+                <button id="clear-search" class="clear-btn" style="display: none;">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <div class="filters-container">
+                <span class="filter-label">Filter by type:</span>
+                <div class="filter-tabs">
+                    <button class="filter-tab active" data-filter="all">All</button>
+                    <button class="filter-tab" data-filter="Feature">Features</button>
+                    <button class="filter-tab" data-filter="Announcement">Announcements</button>
+                    <button class="filter-tab" data-filter="Issue">Issues</button>
+                    <button class="filter-tab" data-filter="Change">Changes</button>
+                    <button class="filter-tab" data-filter="Breaking">Breaking</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content (Feed) -->
+        <main class="feed-section">
+            <div id="loading-container" class="loading-container">
+                <!-- Skeleton Loader Cards -->
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+            </div>
+            
+            <div id="no-results" class="no-results-card" style="display: none;">
+                <i data-lucide="search-code" class="no-results-icon"></i>
+                <h2>No release notes found</h2>
+                <p>Try modifying your search or filter settings to find what you're looking for.</p>
+            </div>
+
+            <div id="feed-container" class="feed-grid">
+                <!-- Release cards populated by Javascript -->
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>BigQuery Release Notes Tracker &bull; Built with Flask & Vanilla JS</p>
+        </footer>
+    </div>
+
+    <!-- Tweet Composer Modal -->
+    <div id="tweet-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Compose Tweet</h2>
+                <button id="close-modal" class="modal-close-btn" aria-label="Close modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-tip">Draft your release update tweet. We've created a template for you:</p>
+                <div class="tweet-composer-wrapper">
+                    <textarea id="tweet-textarea" rows="6" placeholder="What's happening?"></textarea>
+                    <div class="tweet-footer">
+                        <span id="char-counter" class="char-counter">0 / 280</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="cancel-tweet" class="btn btn-secondary">Cancel</button>
+                <button id="submit-tweet" class="btn btn-tweet">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" class="twitter-icon"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+                    <span>Post on X</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

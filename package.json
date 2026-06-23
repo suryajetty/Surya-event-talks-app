@@ -1,0 +1,16 @@
+{
+  "name": "google-news-cli",
+  "version": "1.0.0",
+  "description": "A Node.js CLI tool to fetch the latest Google News",
+  "type": "module",
+  "main": "index.js",
+  "bin": {
+    "gnews": "./index.js"
+  },
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "rss-parser": "^3.13.0"
+  }
+}
